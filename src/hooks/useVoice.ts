@@ -159,6 +159,10 @@ type UseVoiceReturn = {
 // covers jitter while still feeling responsive.
 const RELEASE_TIMEOUT_MS = 200
 
+// Hold duration (ms) to enter lock mode. Once locked, releasing the key
+// keeps recording alive; a second press stops it.
+const LOCK_THRESHOLD_MS = 1000
+
 // Fallback (ms) to arm the release timer if no auto-repeat is seen.
 // macOS default key repeat delay is ~500ms; 600ms gives headroom.
 // If the user tapped and released before auto-repeat started, this
@@ -218,6 +222,10 @@ export function useVoice({
   const repeatFallbackTimerRef = useRef<ReturnType<typeof setTimeout> | null>(
     null,
   )
+  // Lock mode: when the user holds the key for >= LOCK_THRESHOLD_MS,
+  // recording persists after key release. A second press stops it.
+  const lockedRef = useRef(false)
+  const holdStartTimeRef = useRef(0)
   // True when the current recording session was started by terminal focus
   // (not by a keypress). Focus-driven sessions end on blur, not key release.
   const focusTriggeredRef = useRef(false)
@@ -649,6 +657,8 @@ export function useVoice({
     recordingStartRef.current = Date.now()
     accumulatedRef.current = ''
     seenRepeatRef.current = false
+    lockedRef.current = false
+    holdStartTimeRef.current = 0
     hasAudioSignalRef.current = false
     retryUsedRef.current = false
     silentDropRetriedRef.current = false
@@ -1049,10 +1059,29 @@ export function useVoice({
         return
       }
 
+      // Lock mode toggle-off: recording is locked and the user pressed
+      // the key again after releasing (new press, not auto-repeat).
+      // The release timer has already expired so seenRepeatRef is true
+      // and releaseTimerRef is null. Detect this as a "new press" by
+      // checking that the release timer is not running (key was released).
+      if (
+        currentState === 'recording' &&
+        lockedRef.current &&
+        !releaseTimerRef.current
+      ) {
+        logForDebugging('[voice] Lock mode toggle-off — stopping recording')
+        lockedRef.current = false
+        holdStartTimeRef.current = 0
+        finishRecording()
+        return
+      }
+
       if (currentState === 'idle') {
         logForDebugging(
           '[voice] handleKeyEvent: idle, starting recording session immediately',
         )
+        lockedRef.current = false
+        holdStartTimeRef.current = Date.now()
         void startRecordingSession()
         // Fallback: if no auto-repeat arrives within REPEAT_FALLBACK_MS,
         // arm the release timer anyway (the user likely tapped and released).
@@ -1063,6 +1092,7 @@ export function useVoice({
             seenRepeatRef,
             releaseTimerRef,
             finishRecording,
+            lockedRef,
           ) => {
             repeatFallbackTimerRef.current = null
             if (stateRef.current === 'recording' && !seenRepeatRef.current) {
@@ -1071,9 +1101,9 @@ export function useVoice({
               )
               seenRepeatRef.current = true
               releaseTimerRef.current = setTimeout(
-                (releaseTimerRef, stateRef, finishRecording) => {
+                (releaseTimerRef, stateRef, finishRecording, lockedRef) => {
                   releaseTimerRef.current = null
-                  if (stateRef.current === 'recording') {
+                  if (stateRef.current === 'recording' && !lockedRef.current) {
                     finishRecording()
                   }
                 },
@@ -1081,6 +1111,7 @@ export function useVoice({
                 releaseTimerRef,
                 stateRef,
                 finishRecording,
+                lockedRef,
               )
             }
           },
@@ -1090,6 +1121,7 @@ export function useVoice({
           seenRepeatRef,
           releaseTimerRef,
           finishRecording,
+          lockedRef,
         )
       } else if (currentState === 'recording') {
         // Second+ keypress while recording — auto-repeat has started.
@@ -1097,6 +1129,15 @@ export function useVoice({
         if (repeatFallbackTimerRef.current) {
           clearTimeout(repeatFallbackTimerRef.current)
           repeatFallbackTimerRef.current = null
+        }
+        // Check if hold duration exceeds lock threshold
+        if (
+          !lockedRef.current &&
+          holdStartTimeRef.current > 0 &&
+          Date.now() - holdStartTimeRef.current >= LOCK_THRESHOLD_MS
+        ) {
+          logForDebugging('[voice] Lock mode engaged — recording will persist after key release')
+          lockedRef.current = true
         }
       }
 
@@ -1110,9 +1151,9 @@ export function useVoice({
       // the 200ms timer fires before repeat starts, causing a false release.
       if (stateRef.current === 'recording' && seenRepeatRef.current) {
         releaseTimerRef.current = setTimeout(
-          (releaseTimerRef, stateRef, finishRecording) => {
+          (releaseTimerRef, stateRef, finishRecording, lockedRef) => {
             releaseTimerRef.current = null
-            if (stateRef.current === 'recording') {
+            if (stateRef.current === 'recording' && !lockedRef.current) {
               finishRecording()
             }
           },
@@ -1120,6 +1161,7 @@ export function useVoice({
           releaseTimerRef,
           stateRef,
           finishRecording,
+          lockedRef,
         )
       }
     },

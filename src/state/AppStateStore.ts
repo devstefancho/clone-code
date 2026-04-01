@@ -501,6 +501,10 @@ export function getDefaultAppState(): AppState {
       ...getEmptyToolPermissionContext(),
       mode: initialMode,
     },
+    standaloneAgentContext: {
+      name: '',
+      color: 'blue',
+    },
     agent: undefined,
     agentDefinitions: { activeAgents: [], allAgents: [] },
     fileHistory: {

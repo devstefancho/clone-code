@@ -2,6 +2,7 @@ import { feature } from 'bun:bundle'
 import { getIsNonInteractiveSession } from '../../bootstrap/state.js'
 import { getFeatureValue_CACHED_MAY_BE_STALE } from '../../services/analytics/growthbook.js'
 import { isEnvTruthy } from '../../utils/envUtils.js'
+import { ALL_ABOUT_STEFANCHO_AGENT } from './built-in/allAboutStefanchoAgent.js'
 import { CLAUDE_CODE_GUIDE_AGENT } from './built-in/claudeCodeGuideAgent.js'
 import { EXPLORE_AGENT } from './built-in/exploreAgent.js'
 import { GENERAL_PURPOSE_AGENT } from './built-in/generalPurposeAgent.js'
@@ -60,6 +61,8 @@ export function getBuiltInAgents(): AgentDefinition[] {
   if (isNonSdkEntrypoint) {
     agents.push(CLAUDE_CODE_GUIDE_AGENT)
   }
+
+  agents.push(ALL_ABOUT_STEFANCHO_AGENT)
 
   if (
     feature('VERIFICATION_AGENT') &&

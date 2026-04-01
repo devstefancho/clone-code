@@ -55,11 +55,11 @@ export async function call(
       standaloneAgentContext: {
         ...prev.standaloneAgentContext,
         name: prev.standaloneAgentContext?.name ?? '',
-        color: undefined,
+        color: 'blue',
       },
     }))
 
-    onDone('Session color reset to default', { display: 'system' })
+    onDone('Session color reset to default (blue)', { display: 'system' })
     return null
   }
 

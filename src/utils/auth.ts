@@ -1720,7 +1720,7 @@ export function getSubscriptionName(): string {
     case 'team':
       return 'Claude Team'
     case 'max':
-      return 'Claude Max'
+      return '클로드 맥스'
     case 'pro':
       return 'Claude Pro'
     default:

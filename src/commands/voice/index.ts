@@ -9,9 +9,9 @@ const voice = {
   name: 'voice',
   description: 'Toggle voice mode',
   availability: ['claude-ai'],
-  isEnabled: () => isVoiceGrowthBookEnabled(),
+  isEnabled: () => true,
   get isHidden() {
-    return !isVoiceModeEnabled()
+    return false
   },
   supportsNonInteractive: false,
   load: () => import('./voice.js'),

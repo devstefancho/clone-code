@@ -326,6 +326,7 @@ function PromptInput({
   const mainLoopModelForSession = useAppState(s => s.mainLoopModelForSession);
   const thinkingEnabled = useAppState(s => s.thinkingEnabled);
   const isFastMode = useAppState(s => isFastModeEnabled() ? s.fastMode : false);
+  const standaloneAgentColor = useAppState(s => s.standaloneAgentContext?.color);
   const effortValue = useAppState(s => s.effortValue);
   const viewedTeammate = getViewedTeammateTask(store.getState());
   const viewingAgentName = viewedTeammate?.identity.agentName;
@@ -2230,6 +2231,11 @@ function PromptInput({
     const teammateColorName = getTeammateColor();
     if (teammateColorName && AGENT_COLORS.includes(teammateColorName as AgentColorName)) {
       return AGENT_COLOR_TO_THEME_COLOR[teammateColorName as AgentColorName];
+    }
+
+    // Check for standalone agent color (set by /color or default)
+    if (standaloneAgentColor && AGENT_COLORS.includes(standaloneAgentColor)) {
+      return AGENT_COLOR_TO_THEME_COLOR[standaloneAgentColor];
     }
     return 'promptBorder';
   };
