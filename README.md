@@ -7,6 +7,8 @@
 
   This repository is a restored Claude Code source tree reconstructed primarily from source maps and missing-module backfilling.
 
+  Original source: https://github.com/oboard/claude-code-rev
+
   It is not the original upstream repository state. Some files were unrecoverable from source maps and have been replaced with compatibility shims or degraded implementations so the
   project can install and run again.
 
@@ -66,67 +68,69 @@
   bun run version
   ```
 
-  ## 中文说明
+  ## 한국어 설명
 
-  # 还原后的 Claude Code 源码
+  # 복원된 Claude Code 소스 코드
 
   ![Preview](preview.png)
 
-  这个仓库是一个主要通过 source map 逆向还原、再补齐缺失模块后得到的 Claude Code 源码树。
+  > 원본 출처: https://github.com/oboard/claude-code-rev
 
-  它并不是上游仓库的原始状态。部分文件无法仅凭 source map 恢复，因此目前仍包含兼容 shim 或降级实现，以便项目可以重新安装并运行。
+  이 저장소는 Claude Code의 source map을 역공학하여 복원하고, 빠진 모듈을 채워 넣어 만든 소스 코드입니다.
 
-  ### 当前状态
+  원본 저장소 그대로는 아닙니다. source map만으로는 복구할 수 없는 파일들이 있어서, 설치와 실행이 가능하도록 호환용 shim이나 간소화된 구현체가 일부 포함되어 있습니다.
 
-  - 该源码树已经可以在本地开发流程中恢复并运行。
-  - `bun install` 可以成功执行。
-  - `bun run version` 可以成功执行。
-  - `bun run dev` 现在会通过还原后的真实 CLI bootstrap 启动，而不是临时的 `dev-entry`。
-  - `bun run dev --help` 可以显示还原后的完整命令树。
-  - 仍有部分模块保留恢复期 fallback，因此行为可能与原始 Claude Code 实现不同。
+  ### 현재 상태
 
-  ### 已恢复内容
+  - 로컬에서 설치하고 실행할 수 있습니다.
+  - `bun install` 정상 동작
+  - `bun run version` 정상 동작
+  - `bun run dev` 실행 시 임시 `dev-entry`가 아닌 실제 CLI bootstrap으로 시작됩니다.
+  - `bun run dev --help`로 전체 명령어 목록을 확인할 수 있습니다.
+  - 일부 모듈에는 복원 당시의 fallback이 남아 있어서, 원본 Claude Code와 동작이 다를 수 있습니다.
 
-  最近一轮恢复工作已经补回了最初 source-map 导入之外的几个关键部分：
+  ### 복원된 내용
 
-  - 默认 Bun 脚本现在会走真实的 CLI bootstrap 路径
-  - `claude-api` 和 `verify` 的 bundled skill 内容已经从占位文件恢复为可用参考文档
-  - Chrome MCP 和 Computer Use MCP 的兼容层现在会暴露更接近真实的工具目录，并返回结构化的降级响应，而不是空 stub
-  - 一些显式占位资源已经替换为可用的 planning 与 permission-classifier fallback prompt
+  초기 source-map 추출 이후 추가로 복구된 주요 항목:
 
-  当前剩余缺口主要集中在私有或原生集成部分，这些实现无法仅凭 source map 完整恢复，因此这些区域仍依赖 shim 或降级行为。
+  - 기본 Bun 스크립트가 실제 CLI bootstrap 경로를 타도록 변경
+  - `claude-api`, `verify`의 bundled skill이 placeholder에서 실제 참조 문서로 복원
+  - Chrome MCP, Computer Use MCP 호환 레이어가 빈 stub 대신 실제와 유사한 도구 목록과 구조화된 응답을 반환
+  - placeholder 리소스 일부가 planning/permission-classifier용 fallback prompt로 교체
 
-  ### 为什么会有这个仓库
+  아직 남은 부분은 대부분 private/native 통합 영역으로, source map으로는 완전 복원이 어려워 shim이나 간소화된 동작으로 대체되어 있습니다.
 
-  source map 本身并不能包含完整的原始仓库：
+  ### 이 저장소가 존재하는 이유
 
-  - 类型专用文件经常缺失
-  - 构建时生成的文件可能不存在
-  - 私有包包装层和原生绑定可能无法恢复
-  - 动态导入和资源文件经常不完整
+  source map에는 원본 저장소의 모든 것이 담겨 있지 않습니다:
 
-  这个仓库的目标是把这些缺口补到“可用、可运行”的程度，形成一个可继续修复的恢复工作区。
+  - 타입 전용 파일이 빠져 있는 경우가 많음
+  - 빌드 시 생성되는 파일이 없을 수 있음
+  - private 패키지 래퍼나 native 바인딩은 복구 불가능한 경우가 있음
+  - 동적 import나 리소스 파일이 불완전한 경우가 많음
 
-  ### 运行方式
+  이 저장소는 이런 빈틈을 메워서 실제로 설치하고 실행할 수 있는 상태로 만드는 것이 목표입니다.
 
-  环境要求：
+  ### 실행 방법
 
-  - Bun 1.3.5 或更高版本
-  - Node.js 24 或更高版本
+  필요 환경:
 
-  安装依赖：
+  - Bun 1.3.5 이상
+  - Node.js 24 이상
+
+  의존성 설치:
 
   ```bash
   bun install
   ```
 
-  运行恢复后的 CLI：
+  CLI 실행:
 
   ```bash
   bun run dev
   ```
 
-  输出恢复后的版本号：
+  버전 확인:
 
   ```bash
   bun run version
